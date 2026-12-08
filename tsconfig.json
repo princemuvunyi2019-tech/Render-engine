@@ -1,0 +1,23 @@
+{
+  // The .ts files in src/ are classic browser scripts (no import/export): they share
+  // one global scope, are compiled 1:1 into dist/, and are loaded in order by
+  // index.html. That keeps the app runnable by double-clicking index.html, because
+  // browsers refuse to load ES modules from file:// pages.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "types": [],
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true,
+    "newLine": "lf",
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true
+  },
+  "include": ["src"]
+}

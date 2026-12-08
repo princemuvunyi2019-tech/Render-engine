@@ -1,0 +1,13 @@
+{
+  "name": "webgl-final-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebGL 2 final project (basic components), written in TypeScript",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2"
+  }
+}

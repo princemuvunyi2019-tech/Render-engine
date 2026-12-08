@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebGL Final Project - Report</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 16mm; }
+  body { margin: 0; color: #1d1d22; font: 10pt/1.45 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 19pt; margin: 0 0 2pt; }
+  h2 { font-size: 12pt; margin: 14pt 0 5pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; break-after: avoid; }
+  .sub { color: #555; margin-bottom: 6pt; }
+  .names { margin: 6pt 0 8pt; padding: 5pt 9pt; background: #f1f1f4; border-left: 3px solid #555; }
+  p { margin: 0 0 6pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 4pt; }
+  th, td { border: 1px solid #ccc; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+  th { background: #f1f1f4; }
+  td:first-child { width: 23%; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt 10pt; }
+  figure { margin: 0; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid #ccc; }
+  figcaption { font-size: 8.6pt; color: #555; margin-top: 2pt; }
+  .wide { grid-column: 1 / span 2; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>WebGL Final Project</h1>
+<div class="sub">Introduction to Computer Graphics, Fall 2026</div>
+<div class="names"><b>Group members:</b> [Name 1], [Name 2], [Name 3]</div>
+
+<h2>Description</h2>
+<p>
+  The project is a self-contained WebGL&nbsp;2 application written in TypeScript with strict type checking,
+  with no external libraries and no files loaded from the Internet. The sources in <code>src/</code> are compiled
+  to JavaScript in <code>dist/</code>; opening <code>index.html</code> in a browser starts it.
+  The scene has a ground plane with a grid and coordinate axes, an animated robot arm, and an orbit system.
+  In the orbit system a cube spins, a planet orbits the cube, a moon orbits the planet, and a ring of
+  colored points turns around them. One point light (the yellow dot) lights the scene.
+</p>
+<p>
+  <b>Controls:</b> drag with the left mouse button to rotate the camera (trackball), use the mouse wheel to zoom,
+  press <b>Space</b> to pause or resume the animation and <b>R</b> to reset the camera.
+</p>
+
+<h2>Basic components</h2>
+<table>
+  <tr><th>Component</th><th>Implementation</th></tr>
+  <tr><td>Indexed drawing with points, lines and triangles</td>
+      <td>All geometry is indexed (<code>src/geometry.ts</code>): each vertex is stored once and referenced from an
+      index list. Each mesh has a VAO with its vertex buffers and a <code>Uint16</code> element buffer
+      (<code>src/mesh.ts</code>) and is drawn with <code>gl.drawElements</code>.
+      <b>Triangles:</b> box, sphere, cylinder, ground.
+      <b>Lines:</b> grid (shared lattice points), axes, orbit circles.
+      <b>Points:</b> point ring, light marker.</td></tr>
+  <tr><td>Lighting and shading</td>
+      <td>Phong reflection model with ambient, diffuse and specular terms for one point light, evaluated per
+      fragment (Phong shading) in <code>src/shaders.ts</code>. Normals are transformed by the normal matrix
+      (inverse-transpose of the model matrix), so scaled parts are lit correctly.</td></tr>
+  <tr><td>Hierarchical transformations</td>
+      <td>Scene graph of <code>SceneNode</code>s with translation, rotation and scale relative to the parent,
+      drawn by a depth-first traversal with an explicit <code>MatrixStack</code>
+      (push, multiply by local matrix, draw, children, pop) in <code>src/scenegraph.ts</code>.
+      Robot arm: <code>base&nbsp;&rarr;&nbsp;shoulder&nbsp;&rarr;&nbsp;elbow&nbsp;&rarr;&nbsp;wrist&nbsp;&rarr;&nbsp;palm/fingers</code>;
+      orbit system: <code>hub&nbsp;&rarr;&nbsp;planet pivot&nbsp;&rarr;&nbsp;planet&nbsp;&rarr;&nbsp;moon pivot&nbsp;&rarr;&nbsp;moon</code>.</td></tr>
+  <tr><td>Kinematic animation</td>
+      <td>Animated nodes have an <code>update(node, t)</code> function that sets their rotation or translation from
+      the time <i>t</i>. All of them run every frame before drawing. The arm's base turns, the shoulder swings,
+      the elbow bends, the wrist twists and the fingers open and close. The cube spins, the planet and moon
+      orbit, and the point ring turns.</td></tr>
+  <tr><td>Dynamic camera</td>
+      <td>Virtual trackball (<code>src/camera.ts</code>). The start and end of a mouse drag are projected onto a
+      sphere; the camera rotates about <i>p0&nbsp;&times;&nbsp;p1</i> by <i>acos(p0&nbsp;&middot;&nbsp;p1)</i>. The
+      orientation is stored as a quaternion and the view matrix is the inverse of the camera transform.
+      The mouse wheel zooms.</td></tr>
+</table>
+
+<h2 class="page-break">Screenshots</h2>
+<div class="grid">
+  <figure class="wide">
+    <img src="screenshots/01_overview.jpg" alt="Overview of the scene">
+    <figcaption>Figure 1. Overview: lit triangle meshes, grid/axes/orbit circles drawn as lines, the point ring
+    and the light marker drawn as points.</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshots/02_robot_arm.jpg" alt="Robot arm at t = 6.0 s">
+    <figcaption>Figure 2. Robot arm at t = 6.0 s.</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshots/03_robot_arm_t2.jpg" alt="Robot arm at t = 8.4 s">
+    <figcaption>Figure 3. The same view at t = 8.4 s: the base, shoulder, elbow, wrist and fingers have all moved.</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshots/04_orbit_system.jpg" alt="Orbit system close-up">
+    <figcaption>Figure 4. Orbit system: Phong highlights on the planet and moon; orbit circles (lines) and the point ring (points).</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshots/05_trackball_view.jpg" alt="View after a trackball drag">
+    <figcaption>Figure 5. The scene after rotating the camera with a trackball drag.</figcaption>
+  </figure>
+</div>
+
+</body>
+</html>

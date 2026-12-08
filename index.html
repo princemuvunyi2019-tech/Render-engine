@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WebGL Final Project</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1f1f24; }
+    #glcanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #hud {
+      position: absolute; top: 8px; left: 8px; padding: 6px 10px;
+      color: #ddd; background: rgba(0, 0, 0, 0.5); font: 13px/1.5 monospace;
+      white-space: pre; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas"></canvas>
+  <div id="hud"><div>Left-drag: rotate camera (trackball)   Mouse wheel: zoom
+Space: pause / resume animation      R: reset camera</div><div id="status"></div></div>
+
+  <script src="dist/math.js"></script>
+  <script src="dist/webgl-utils.js"></script>
+  <script src="dist/shaders.js"></script>
+  <script src="dist/geometry.js"></script>
+  <script src="dist/mesh.js"></script>
+  <script src="dist/scenegraph.js"></script>
+  <script src="dist/camera.js"></script>
+  <script src="dist/main.js"></script>
+</body>
+</html>
